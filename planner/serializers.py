@@ -28,3 +28,4 @@ class ProjectSerializer(serializers.ModelSerializer):
             "is_completed",
             "places",
         ]
+        read_only_fields = ["is_completed"]
