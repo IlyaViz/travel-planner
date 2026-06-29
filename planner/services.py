@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Count, Q
 from planner.models import Project, ProjectPlace
 from .exceptions import (
     DeleteProjectWithVisitedPlaces,
@@ -28,8 +29,12 @@ class ProjectService:
         with transaction.atomic():
             project = Project.objects.create(**project_data)
 
-            for place_data in places_data:
-                ProjectPlace.objects.create(project=project, **place_data)
+            places_to_create = [
+                ProjectPlace(project=project, **place_data)
+                for place_data in places_data
+            ]
+            if places_to_create:
+                ProjectPlace.objects.bulk_create(places_to_create)
 
             ProjectService.update_project_completion_status(project)
 
@@ -63,44 +68,56 @@ class ProjectService:
             locked_project.save()
 
             if places_data is not None:
-                existing_place_ids = [place.id for place in locked_project.places.all()]
-                new_place_ids = [
+                existing_place_ids = {place.id for place in locked_project.places.all()}
+                new_place_ids = {
                     place_data.get("id")
                     for place_data in places_data
                     if place_data.get("id")
-                ]
+                }
 
-                for place_id in existing_place_ids:
-                    if place_id not in new_place_ids:
-                        ProjectPlace.objects.filter(id=place_id).delete()
+                places_to_delete = existing_place_ids - new_place_ids
+
+                if places_to_delete:
+                    ProjectPlace.objects.filter(
+                        id__in=places_to_delete, project=locked_project
+                    ).delete()
+
+                places_to_create = []
 
                 for place_data in places_data:
-                    place_id = place_data.get("id")
+                    place_id = place_data.pop("id", None)
 
                     if place_id:
                         ProjectPlace.objects.filter(
                             id=place_id, project=locked_project
                         ).update(**place_data)
                     else:
-                        ProjectPlace.objects.create(
-                            project=locked_project, **place_data
+                        places_to_create.append(
+                            ProjectPlace(project=locked_project, **place_data)
                         )
 
-                ProjectService.update_project_completion_status(locked_project)
+                if places_to_create:
+                    ProjectPlace.objects.bulk_create(places_to_create)
+
+            ProjectService.update_project_completion_status(locked_project)
 
             return locked_project
 
     @staticmethod
     def update_project_completion_status(project: Project):
-        total_places = project.places.count()
-        visited_places = project.places.filter(is_visited=True).count()
+        counts = project.places.aggregate(
+            total=Count("id"), visited=Count("id", filter=Q(is_visited=True))
+        )
+
+        total_places = counts["total"]
+        visited_places = counts["visited"]
 
         if total_places > 0 and total_places == visited_places:
             project.is_completed = True
         else:
             project.is_completed = False
 
-        project.save()
+        project.save(update_fields=["is_completed"])
 
     @staticmethod
     def delete_project(project: Project):
@@ -144,6 +161,8 @@ class ProjectPlaceService:
 
     @staticmethod
     def update_project_place(project_place: ProjectPlace, place_data):
+        place_data.pop("project", None)
+
         with transaction.atomic():
             locked_project = Project.objects.select_for_update().get(
                 id=project_place.project.id
