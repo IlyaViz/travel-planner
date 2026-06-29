@@ -1,6 +1,5 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
-from rest_framework.decorators import action
 from .models import Project, ProjectPlace
 from .serializers import ProjectSerializer, ProjectPlaceSerializer
 from .services import ProjectService, ProjectPlaceService
@@ -14,6 +13,13 @@ from .exceptions import (
 class ProjectViewSet(ModelViewSet):
     queryset = Project.objects.all()
     serializer_class = ProjectSerializer
+
+    filterset_fields = {
+        "is_completed": ["exact"],
+        "start_date": ["exact", "gte", "lte"],
+        "name": ["exact", "icontains"],
+        "description": ["exact", "icontains"],
+    }
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -65,6 +71,13 @@ class ProjectViewSet(ModelViewSet):
 class ProjectPlaceViewSet(ModelViewSet):
     queryset = ProjectPlace.objects.all()
     serializer_class = ProjectPlaceSerializer
+
+    filterset_fields = {
+        "project": ["exact"],
+        "is_visited": ["exact"],
+        "external_id": ["exact"],
+        "notes": ["exact", "icontains"],
+    }
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
