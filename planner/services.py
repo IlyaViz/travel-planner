@@ -55,13 +55,15 @@ class ProjectService:
                 )
 
         with transaction.atomic():
-            for attr, value in project_data.items():
-                setattr(project, attr, value)
+            locked_project = Project.objects.select_for_update().get(id=project.id)
 
-            project.save()
+            for attr, value in project_data.items():
+                setattr(locked_project, attr, value)
+
+            locked_project.save()
 
             if places_data is not None:
-                existing_place_ids = [place.id for place in project.places.all()]
+                existing_place_ids = [place.id for place in locked_project.places.all()]
                 new_place_ids = [
                     place_data.get("id")
                     for place_data in places_data
@@ -77,14 +79,16 @@ class ProjectService:
 
                     if place_id:
                         ProjectPlace.objects.filter(
-                            id=place_id, project=project
+                            id=place_id, project=locked_project
                         ).update(**place_data)
                     else:
-                        ProjectPlace.objects.create(project=project, **place_data)
+                        ProjectPlace.objects.create(
+                            project=locked_project, **place_data
+                        )
 
-                ProjectService.update_project_completion_status(project)
+                ProjectService.update_project_completion_status(locked_project)
 
-            return project
+            return locked_project
 
     @staticmethod
     def update_project_completion_status(project: Project):
@@ -100,24 +104,21 @@ class ProjectService:
 
     @staticmethod
     def delete_project(project: Project):
-        if project.places.filter(is_visited=True).exists():
-            raise DeleteProjectWithVisitedPlaces(
-                "Cannot delete a project with visited places. Please unmark the places as visited before deleting the project."
-            )
+        with transaction.atomic():
+            locked_project = Project.objects.select_for_update().get(id=project.id)
 
-        project.delete()
+            if locked_project.places.filter(is_visited=True).exists():
+                raise DeleteProjectWithVisitedPlaces(
+                    "Cannot delete a project with visited places. Please unmark the places as visited before deleting the project."
+                )
+
+            locked_project.delete()
 
 
 class ProjectPlaceService:
     @staticmethod
     def create_project_place(place_data):
-        project = place_data.get("project")
-
-        if project.places.count() >= 10:
-            raise IncorrectNumberOfPlacesInProject(
-                "Cannot add more than 10 places to a project."
-            )
-
+        project = place_data.pop("project")
         external_id = place_data.get("external_id")
 
         if len(ArticAPIClient.get_non_existing_places([external_id])) == 1:
@@ -126,29 +127,44 @@ class ProjectPlaceService:
             )
 
         with transaction.atomic():
-            project_place = ProjectPlace.objects.create(**place_data)
+            locked_project = Project.objects.select_for_update().get(id=project.id)
 
-            ProjectService.update_project_completion_status(project)
+            if locked_project.places.count() >= 10:
+                raise IncorrectNumberOfPlacesInProject(
+                    "Cannot add more than 10 places to a project."
+                )
+
+            project_place = ProjectPlace.objects.create(
+                project=locked_project, **place_data
+            )
+
+            ProjectService.update_project_completion_status(locked_project)
 
             return project_place
 
     @staticmethod
     def update_project_place(project_place: ProjectPlace, place_data):
         with transaction.atomic():
+            locked_project = Project.objects.select_for_update().get(
+                id=project_place.project.id
+            )
+
             for attr, value in place_data.items():
                 setattr(project_place, attr, value)
 
             project_place.save()
 
-            ProjectService.update_project_completion_status(project_place.project)
+            ProjectService.update_project_completion_status(locked_project)
 
             return project_place
 
     @staticmethod
     def delete_project_place(project_place: ProjectPlace):
         with transaction.atomic():
-            project = project_place.project
+            locked_project = Project.objects.select_for_update().get(
+                id=project_place.project.id
+            )
 
             project_place.delete()
 
-            ProjectService.update_project_completion_status(project)
+            ProjectService.update_project_completion_status(locked_project)
