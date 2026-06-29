@@ -1,0 +1,746 @@
+{
+  "info": {
+    "_postman_id": "5350e339-87a9-41a6-9b3c-aaeb713a866a",
+    "name": "travel-planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28041380"
+  },
+  "item": [
+    {
+      "name": "Create Project",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Kyiv Art Tour\",\r\n    \"description\": \"Visiting best art places in Kyiv\",\r\n    \"start_date\": \"2026-07-01\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 35360,\r\n            \"notes\": \"Must see masterpiece\"\r\n        },\r\n        {\r\n            \"external_id\": 33508,\r\n            \"notes\": \"Checking this one too\"\r\n        }\r\n    ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/projects/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "projects",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Create Project",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Kyiv Art Tour\",\r\n    \"description\": \"Visiting best art places in Kyiv\",\r\n    \"start_date\": \"2026-07-01\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 35360,\r\n            \"notes\": \"Must see masterpiece\"\r\n        },\r\n        {\r\n            \"external_id\": 33508,\r\n            \"notes\": \"Checking this one too\"\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                ""
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:01:15 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, POST, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "321"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"id\": 1,\n    \"name\": \"Kyiv Art Tour\",\n    \"description\": \"Visiting best art places in Kyiv\",\n    \"start_date\": \"2026-07-01\",\n    \"is_completed\": false,\n    \"places\": [\n        {\n            \"id\": 1,\n            \"project\": 1,\n            \"external_id\": 35360,\n            \"notes\": \"Must see masterpiece\",\n            \"is_visited\": false\n        },\n        {\n            \"id\": 2,\n            \"project\": 1,\n            \"external_id\": 33508,\n            \"notes\": \"Checking this one too\",\n            \"is_visited\": false\n        }\n    ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Add Place",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"project\": 1,\r\n    \"external_id\": 33970,\r\n    \"notes\": \"Extra place for my list\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/project-places/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "project-places",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Add Place",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"project\": 1,\r\n    \"external_id\": 33970,\r\n    \"notes\": \"Extra place for my list\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/project-places/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "project-places",
+                ""
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:01:25 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, POST, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "93"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"id\": 3,\n    \"project\": 1,\n    \"external_id\": 33970,\n    \"notes\": \"Extra place for my list\",\n    \"is_visited\": false\n}"
+        }
+      ]
+    },
+    {
+      "name": "Update Project",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/projects/1/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "projects",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Update Project",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/1/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                "1",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:01:33 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "211"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"id\": 1,\n    \"name\": \"Kyiv Art Tour v2\",\n    \"description\": \"Updated description\",\n    \"start_date\": \"2026-07-01\",\n    \"is_completed\": false,\n    \"places\": [\n        {\n            \"id\": 4,\n            \"project\": 1,\n            \"external_id\": 33970,\n            \"notes\": \"Updated note\",\n            \"is_visited\": false\n        }\n    ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Change Visited Status Of Place",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"is_visited\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/project-places/4/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "project-places",
+            "4",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Change Visited Status Of Place",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"is_visited\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/project-places/4/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "project-places",
+                "4",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:01:42 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "81"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"id\": 4,\n    \"project\": 1,\n    \"external_id\": 33970,\n    \"notes\": \"Updated note\",\n    \"is_visited\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "List Project",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BACKEND_API}}/projects/1/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "projects",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "List Project",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/1/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                "1",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:01:54 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "209"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"id\": 1,\n    \"name\": \"Kyiv Art Tour v2\",\n    \"description\": \"Updated description\",\n    \"start_date\": \"2026-07-01\",\n    \"is_completed\": true,\n    \"places\": [\n        {\n            \"id\": 4,\n            \"project\": 1,\n            \"external_id\": 33970,\n            \"notes\": \"Updated note\",\n            \"is_visited\": true\n        }\n    ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "List Projects",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}"
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/projects/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "projects",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "List Projects",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}"
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:02:01 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, POST, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "211"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n    {\n        \"id\": 1,\n        \"name\": \"Kyiv Art Tour v2\",\n        \"description\": \"Updated description\",\n        \"start_date\": \"2026-07-01\",\n        \"is_completed\": true,\n        \"places\": [\n            {\n                \"id\": 4,\n                \"project\": 1,\n                \"external_id\": 33970,\n                \"notes\": \"Updated note\",\n                \"is_visited\": true\n            }\n        ]\n    }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Delete Project",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}"
+        },
+        "url": {
+          "raw": "{{BACKEND_API}}/projects/1/",
+          "host": [
+            "{{BACKEND_API}}"
+          ],
+          "path": [
+            "projects",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Delete Project (With Visited Places)",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}"
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/1/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                "1",
+                ""
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 29 Jun 2026 14:02:11 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.3"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept, Cookie"
+            },
+            {
+              "key": "Allow",
+              "value": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "122"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"detail\": \"Cannot delete a project with visited places. Please unmark the places as visited before deleting the project.\"\n}"
+        },
+        {
+          "name": "Delete Project (Success)",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Kyiv Art Tour v2\",\r\n    \"description\": \"Updated description\",\r\n    \"places\": [\r\n        {\r\n            \"external_id\": 33970,\r\n            \"notes\": \"Updated note\"\r\n        }\r\n    ]\r\n}"
+            },
+            "url": {
+              "raw": "{{BACKEND_API}}/projects/1/",
+              "host": [
+                "{{BACKEND_API}}"
+              ],
+              "path": [
+                "projects",
+                "1",
+                ""
+              ]
+            }
+          },
+          "_postman_previewlanguage": null,
+          "header": null,
+          "cookie": [],
+          "body": null
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BACKEND_API",
+      "value": ""
+    }
+  ]
+}
