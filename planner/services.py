@@ -1,0 +1,154 @@
+from django.db import transaction
+from planner.models import Project, ProjectPlace
+from .exceptions import (
+    DeleteProjectWithVisitedPlaces,
+    IncorrectNumberOfPlacesInProject,
+    ProjectPlaceNotFound,
+)
+from .clients import ArticAPIClient
+
+
+class ProjectService:
+    @staticmethod
+    def create_project(project_data):
+        places_data = project_data.pop("places", [])
+
+        if not 1 <= len(places_data) <= 10:
+            raise IncorrectNumberOfPlacesInProject(
+                "Cannot create a project with fewer than 1 or more than 10 places."
+            )
+
+        places_external_ids = [
+            place_data.get("external_id") for place_data in places_data
+        ]
+
+        if len(ArticAPIClient.get_non_existing_places(places_external_ids)) > 0:
+            raise ProjectPlaceNotFound("One or more places not found in the Artic API.")
+
+        with transaction.atomic():
+            project = Project.objects.create(**project_data)
+
+            for place_data in places_data:
+                ProjectPlace.objects.create(project=project, **place_data)
+
+            ProjectService.update_project_completion_status(project)
+
+            return project
+
+    @staticmethod
+    def update_project(project: Project, project_data):
+        places_data = project_data.pop("places", None)
+
+        if places_data is not None and not 1 <= len(places_data) <= 10:
+            raise IncorrectNumberOfPlacesInProject(
+                "Cannot update a project with fewer than 1 or more than 10 places."
+            )
+
+        if places_data is not None:
+            places_external_ids = [
+                place_data.get("external_id") for place_data in places_data
+            ]
+
+            if len(ArticAPIClient.get_non_existing_places(places_external_ids)) > 0:
+                raise ProjectPlaceNotFound(
+                    "One or more places not found in the Artic API."
+                )
+
+        with transaction.atomic():
+            for attr, value in project_data.items():
+                setattr(project, attr, value)
+
+            project.save()
+
+            if places_data is not None:
+                existing_place_ids = [place.id for place in project.places.all()]
+                new_place_ids = [
+                    place_data.get("id")
+                    for place_data in places_data
+                    if place_data.get("id")
+                ]
+
+                for place_id in existing_place_ids:
+                    if place_id not in new_place_ids:
+                        ProjectPlace.objects.filter(id=place_id).delete()
+
+                for place_data in places_data:
+                    place_id = place_data.get("id")
+
+                    if place_id:
+                        ProjectPlace.objects.filter(
+                            id=place_id, project=project
+                        ).update(**place_data)
+                    else:
+                        ProjectPlace.objects.create(project=project, **place_data)
+
+                ProjectService.update_project_completion_status(project)
+
+            return project
+
+    @staticmethod
+    def update_project_completion_status(project: Project):
+        total_places = project.places.count()
+        visited_places = project.places.filter(is_visited=True).count()
+
+        if total_places > 0 and total_places == visited_places:
+            project.is_completed = True
+        else:
+            project.is_completed = False
+
+        project.save()
+
+    @staticmethod
+    def delete_project(project: Project):
+        if project.places.filter(is_visited=True).exists():
+            raise DeleteProjectWithVisitedPlaces(
+                "Cannot delete a project with visited places. Please unmark the places as visited before deleting the project."
+            )
+
+        project.delete()
+
+
+class ProjectPlaceService:
+    @staticmethod
+    def create_project_place(place_data):
+        project = place_data.get("project")
+
+        if project.places.count() >= 10:
+            raise IncorrectNumberOfPlacesInProject(
+                "Cannot add more than 10 places to a project."
+            )
+
+        external_id = place_data.get("external_id")
+
+        if len(ArticAPIClient.get_non_existing_places([external_id])) == 1:
+            raise ProjectPlaceNotFound(
+                f"Place with external_id {external_id} not found in the Artic API."
+            )
+
+        with transaction.atomic():
+            project_place = ProjectPlace.objects.create(**place_data)
+
+            ProjectService.update_project_completion_status(project)
+
+            return project_place
+
+    @staticmethod
+    def update_project_place(project_place: ProjectPlace, place_data):
+        with transaction.atomic():
+            for attr, value in place_data.items():
+                setattr(project_place, attr, value)
+
+            project_place.save()
+
+            ProjectService.update_project_completion_status(project_place.project)
+
+            return project_place
+
+    @staticmethod
+    def delete_project_place(project_place: ProjectPlace):
+        with transaction.atomic():
+            project = project_place.project
+
+            project_place.delete()
+
+            ProjectService.update_project_completion_status(project)
